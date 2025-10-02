@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Citrus Carpet Cleaners • Google Rating</title>
+  <style>
+    :root{
+      --citrus:#17b169;
+      --citrus-2:#ff8a00;
+      --fg:#0f172a; --muted:#64748b; --card:#ffffff; --ring:#e2e8f0; --bg:#f6f7f9;
+      --star:#ffb703;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+    .wrapper{max-width:960px;margin:28px auto;padding:0 16px}
+    .card{
+      display:flex;align-items:center;gap:18px;background:var(--card);border:1px solid var(--ring);
+      border-radius:18px;padding:18px 20px;box-shadow:0 2px 8px rgba(0,0,0,.05)
+    }
+    .brand{
+      display:flex;align-items:center;gap:12px;padding-right:12px;border-right:1px dashed var(--ring)
+    }
+    .logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--citrus),var(--citrus-2));
+      display:grid;place-items:center;color:white;font-weight:800;letter-spacing:.5px}
+    .title{font-weight:800}
+    .muted{color:var(--muted);font-size:14px}
+    .rating{display:flex;align-items:baseline;gap:10px;padding-left:12px}
+    .rating-number{font-size:30px;font-weight:900}
+    .stars{display:inline-flex;gap:3px;transform:translateY(1px)}
+    .star{width:18px;height:18px;display:inline-block}
+    .count{font-size:14px;color:var(--muted)}
+    .cta{
+      margin-left:auto;display:inline-flex;align-items:center;gap:8px;
+      background:var(--citrus);color:white;border:none;border-radius:12px;padding:10px 14px;
+      font-weight:700;text-decoration:none
+    }
+    .cta:hover{filter:brightness(.95)}
+    .error{color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;padding:10px 12px;border-radius:12px;margin-top:12px}
+    #hidden-map{width:0;height:0;overflow:hidden;position:absolute;left:-9999px;top:-9999px}
+  </style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="card" role="group" aria-label="Google rating for Citrus Carpet Cleaners">
+    <div class="brand">
+      <div class="logo">CC</div>
+      <div>
+        <div class="title">Citrus Carpet Cleaners</div>
+        <div class="muted">Verified Google rating</div>
+      </div>
+    </div>
+
+    <div class="rating" aria-live="polite">
+      <span class="rating-number" id="rating-number">–</span>
+      <span class="stars" id="stars" aria-hidden="true"></span>
+      <span class="count" id="review-count"></span>
+    </div>
+
+    <a id="reviews-link" class="cta" target="_blank" rel="noopener">Read Google reviews</a>
+  </div>
+
+  <div id="error" class="error" style="display:none"></div>
+</div>
+
+<div id="hidden-map" aria-hidden="true"></div>
+
+<script>
+  // Your API key and Place ID
+  const API_KEY  = "AIzaSyCgbDK5IPBjHuLo0bfDYH8Jzgtz6tug5qk";
+  const PLACE_ID = "ChIJu31YapEjoFMRe2K2qr11Pp4";
+
+  function starIcon(fill=true){
+    return `
+    <span class="star" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" ${fill ? 'fill="currentColor" style="color: var(--star)"' : 'fill="none" stroke="var(--star)"'}>
+        <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+      </svg>
+    </span>`;
+  }
+
+  function renderStars(rating){
+    const container = document.getElementById('stars');
+    container.innerHTML = "";
+    const full = Math.floor(rating);
+    const half = (rating - full) >= 0.5 ? 1 : 0;
+    for(let i=0;i<full;i++) container.insertAdjacentHTML("beforeend", starIcon(true));
+    if(half) container.insertAdjacentHTML("beforeend", starIcon(true));
+    for(let i=full+half;i<5;i++) container.insertAdjacentHTML("beforeend", starIcon(false));
+  }
+
+  function showError(msg){
+    const box = document.getElementById('error');
+    box.style.display = 'block';
+    box.textContent = msg;
+  }
+
+  function initPlaces(){
+    try{
+      const mapDiv = document.getElementById('hidden-map');
+      const map = new google.maps.Map(mapDiv);
+      const service = new google.maps.places.PlacesService(map);
+      service.getDetails({
+        placeId: PLACE_ID,
+        fields: ['name','rating','user_ratings_total','url']
+      }, (place, status) => {
+        if(status !== google.maps.places.PlacesServiceStatus.OK || !place){
+          showError("Could not load rating. Status: " + status);
+          return;
+        }
+        document.querySelector('.title').textContent = place.name || 'Citrus Carpet Cleaners';
+        const rating = place.rating || 0;
+        const total = place.user_ratings_total || 0;
+        document.getElementById('rating-number').textContent = rating ? rating.toFixed(1) : "–";
+        document.getElementById('review-count').textContent = total ? `(${total.toLocaleString()} reviews)` : "";
+        renderStars(rating);
+        document.getElementById('reviews-link').href = place.url || "https://www.google.com/maps/search/?api=1&query=place_id:" + PLACE_ID;
+      });
+    }catch(err){
+      showError(err.message);
+    }
+  }
+</script>
+<script async src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCgbDK5IPBjHuLo0bfDYH8Jzgtz6tug5qk&libraries=places&callback=initPlaces"></script>
+</body>
+</html>
